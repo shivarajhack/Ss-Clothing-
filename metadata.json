@@ -1,0 +1,6 @@
+{
+  "name": "SS CLOTHING Store",
+  "description": "Attractive and animated clothing eCommerce storefront and powerful physical POS panel for SS Clothing, featuring seamless offline/online inventory synchronization.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
