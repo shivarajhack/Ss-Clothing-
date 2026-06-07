@@ -17,7 +17,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     image: "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=600&q=80",
     sizes: { S: 15, M: 25, L: 20, XL: 12, XXL: 5 },
     sku: "SS-MEN-TEE-01",
-    rating: 4.8
+    rating: 4.8,
+    mrp: 999
   },
   {
     id: "PROD-102",
@@ -30,7 +31,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     image: "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=600&q=80",
     sizes: { S: 10, M: 18, L: 15, XL: 8, XXL: 4 },
     sku: "SS-MEN-LNN-02",
-    rating: 4.6
+    rating: 4.6,
+    mrp: 1799
   },
   {
     id: "PROD-103",
@@ -43,7 +45,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     image: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=600&q=80",
     sizes: { S: 8, M: 14, L: 12, XL: 6, XXL: 2 },
     sku: "SS-WOM-FLR-03",
-    rating: 4.9
+    rating: 4.9,
+    mrp: 2199
   },
   {
     id: "PROD-104",
@@ -56,7 +59,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     image: "https://images.unsplash.com/photo-1611312449412-6cefac5dc3e4?auto=format&fit=crop&w=600&q=80",
     sizes: { S: 6, M: 12, L: 10, XL: 8, XXL: 3 },
     sku: "SS-UNI-DNM-04",
-    rating: 4.7
+    rating: 4.7,
+    mrp: 3499
   },
   {
     id: "PROD-105",
@@ -69,7 +73,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     image: "https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=600&q=80",
     sizes: { S: 12, M: 16, L: 14, XL: 5, XXL: 1 },
     sku: "SS-WOM-KNT-05",
-    rating: 4.5
+    rating: 4.5,
+    mrp: 1999
   },
   {
     id: "PROD-106",
@@ -82,7 +87,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     image: "https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=600&q=80",
     sizes: { S: 10, M: 15, L: 15, XL: 9, XXL: 4 },
     sku: "SS-MEN-CRG-06",
-    rating: 4.4
+    rating: 4.4,
+    mrp: 2499
   },
   {
     id: "PROD-107",
@@ -95,7 +101,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     image: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80",
     sizes: { S: 10, M: 12, L: 10, XL: 7, XXL: 3 },
     sku: "SS-WOM-SET-07",
-    rating: 4.8
+    rating: 4.8,
+    mrp: 2699
   },
   {
     id: "PROD-108",
@@ -108,7 +115,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     image: "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=600&q=80",
     sizes: { S: 15, M: 15, L: 12, XL: 8, XXL: 4 },
     sku: "SS-WOM-BLS-08",
-    rating: 4.3
+    rating: 4.3,
+    mrp: 1499
   }
 ];
 

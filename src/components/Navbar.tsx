@@ -6,6 +6,7 @@
 import React from 'react';
 import { ShoppingBag, ShieldCheck, Store, Instagram, Phone, MessageSquare } from 'lucide-react';
 import ssLogo from '../assets/images/ss_logo_1780817132445.png';
+import { SS_CONFIG } from '../config';
 
 interface NavbarProps {
   cartCount: number;
@@ -30,13 +31,13 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center shadow-xs border border-gray-100 overflow-hidden p-0.5 shrink-0">
               <img 
                 src={ssLogo} 
-                alt="SS Clothing Logo" 
+                alt={`${SS_CONFIG.storeName} Logo`}
                 className="w-full h-full object-contain"
                 referrerPolicy="no-referrer"
               />
             </div>
             <div>
-              <h1 className="text-lg font-black tracking-widest text-black leading-none">SS CLOTHING</h1>
+              <h1 className="text-lg font-black tracking-widest text-black leading-none">{SS_CONFIG.storeName.toUpperCase()}</h1>
               <span className="text-[10px] tracking-wider text-gray-500 uppercase font-mono">Premium Fashion Store</span>
             </div>
           </div>
@@ -44,17 +45,17 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Social / Direct Quick Contacts (Top row) */}
           <div className="hidden md:flex space-x-6 text-xs text-gray-500 font-medium">
             <a 
-              href="https://www.instagram.com/ss.clothing.store_/" 
+              href={SS_CONFIG.instagramUrl} 
               target="_blank" 
               rel="noreferrer" 
               className="flex items-center space-x-1 hover:text-pink-600 transition-colors"
               id="instalink-top"
             >
               <Instagram className="w-3.5 h-3.5 text-pink-500" />
-              <span>@ss.clothing.store_</span>
+              <span>@{SS_CONFIG.instagramHandle}</span>
             </a>
             <a 
-              href="https://wa.me/917795788223?text=Hi%20SS%20Clothing!%20I'd%20like%20to%20enquire%20about%20stylish%20wear." 
+              href={`https://wa.me/${SS_CONFIG.whatsappNumber}?text=Hi%2520${encodeURIComponent(SS_CONFIG.storeName)}!%2520I'd%2520like%2520to%2520enquire%2520about%252520stylish%2520wear.`} 
               target="_blank" 
               rel="noreferrer" 
               className="flex items-center space-x-1 hover:text-green-600 transition-colors"
@@ -64,12 +65,12 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span>WhatsApp Chat</span>
             </a>
             <a 
-              href="tel:7795788223" 
+              href={`tel:${SS_CONFIG.phone}`} 
               className="flex items-center space-x-1 hover:text-blue-600 transition-colors"
               id="phonelink-top"
             >
               <Phone className="w-3.5 h-3.5 text-blue-500" />
-              <span>7795788223</span>
+              <span>{SS_CONFIG.phone}</span>
             </a>
           </div>
 

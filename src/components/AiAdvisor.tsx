@@ -4,8 +4,9 @@
  */
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Sparkles, Send, Bot, User, Volume2, X, RefreshCw } from 'lucide-react';
+import { Sparkles, Send, Bot, User, X, RefreshCw } from 'lucide-react';
 import { Product, ChatMessage } from '../types';
+import { SS_CONFIG } from '../config';
 
 interface AiAdvisorProps {
   catalog: Product[];
@@ -17,7 +18,7 @@ export const AiAdvisor: React.FC<AiAdvisorProps> = ({ catalog }) => {
     {
       id: 'init-style-01',
       sender: 'ai',
-      text: "✨ Namaste! Welcome to SS Clothing style studio! I'm your virtual fashion stylist.\n\nTell me: What occasion are you dressing up for? Wedding, college streetwear, casual date, or office meeting? I can recommend you the perfect outfits directly from our active stock!",
+      text: `✨ Namaste! Welcome to ${SS_CONFIG.storeName} style studio! I'm your virtual fashion stylist.\n\nTell me: What occasion are you dressing up for? Wedding, college streetwear, casual date, or office meeting? I can recommend you the perfect outfits directly from our active stock!`,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     }
   ]);
@@ -60,6 +61,10 @@ export const AiAdvisor: React.FC<AiAdvisorProps> = ({ catalog }) => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           message: textToSend,
+          history: messages.map(m => ({
+            role: m.sender === 'user' ? 'user' : 'model',
+            text: m.text
+          })),
           catalog: catalog
         })
       });

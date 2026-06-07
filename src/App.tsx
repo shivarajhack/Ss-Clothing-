@@ -3,13 +3,13 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   ShoppingBag, Trash2, X, Plus, Minus, ChevronRight, 
   MapPin, Phone, Instagram, Send, Star, AlertCircle, 
   Sparkles, SlidersHorizontal, BarChart3, ReceiptCent, Shirt,
-  CheckCircle, MessageSquare
+  CheckCircle, MessageSquare, Lock, ShieldCheck, Loader2
 } from 'lucide-react';
 
 import { Product, CartItem, Transaction } from './types';
@@ -18,6 +18,7 @@ import { Navbar } from './components/Navbar';
 import { ProductCard } from './components/ProductCard';
 import { AiAdvisor } from './components/AiAdvisor';
 import { MapSection } from './components/MapSection';
+import { SS_CONFIG } from './config';
 import { AdminDashboard } from './components/AdminDashboard';
 import { AdminPos } from './components/AdminPos';
 import { AdminInventory } from './components/AdminInventory';
@@ -31,7 +32,52 @@ export default function App() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [adminTab, setAdminTab] = useState<'dashboard' | 'pos' | 'inventory'>('dashboard');
 
+  // Admin PIN Passcode Protection states
+  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(() => {
+    return sessionStorage.getItem('isAdminAuthenticated') === 'true';
+  });
+  const [showPinModal, setShowPinModal] = useState(false);
+  const [pinInput, setPinInput] = useState('');
+  const [pinError, setPinError] = useState('');
+
+  const handleAdminToggleClick = () => {
+    if (isAdmin) {
+      // Toggle back to customer view
+      setIsAdmin(false);
+    } else {
+      if (isAdminAuthenticated) {
+        setIsAdmin(true);
+      } else {
+        setShowPinModal(true);
+        setPinInput('');
+        setPinError('');
+      }
+    }
+  };
+
+  const handleVerifyPin = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    const correctPin = import.meta.env.VITE_ADMIN_PIN || SS_CONFIG.adminPin;
+    if (pinInput === correctPin) {
+      setIsAdminAuthenticated(true);
+      sessionStorage.setItem('isAdminAuthenticated', 'true');
+      setIsAdmin(true);
+      setShowPinModal(false);
+      setPinInput('');
+      setPinError('');
+    } else {
+      setPinError("❌ Incorrect PIN. Access Denied.");
+    }
+  };
+
+  const handleLogoutAdmin = () => {
+    setIsAdminAuthenticated(false);
+    sessionStorage.removeItem('isAdminAuthenticated');
+    setIsAdmin(false);
+  };
+
   // Customer facing shopping states
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [detailSize, setDetailSize] = useState<'S' | 'M' | 'L' | 'XL' | 'XXL'>('M');
   const [detailQty, setDetailQty] = useState(1);
@@ -47,7 +93,6 @@ export default function App() {
   const [showCheckoutModal, setShowCheckoutModal] = useState(false);
   const [custName, setCustName] = useState('');
   const [custPhone, setCustPhone] = useState('');
-  const [custEmail, setCustEmail] = useState('');
   const [custAddress, setCustAddress] = useState('');
   const [orderCompleteTxn, setOrderCompleteTxn] = useState<Transaction | null>(null);
 
@@ -72,7 +117,7 @@ export default function App() {
 
   // Reset Storage back to stock presets
   const handleResetStorage = () => {
-    if (confirm("Reset SS Clothing datasets back to factory defaults? All sales and custom apparel will be updated.")) {
+    if (confirm(`Reset ${SS_CONFIG.storeName} datasets back to factory defaults? All sales and custom apparel will be updated.`)) {
       syncStorage.resetData();
     }
   };
@@ -145,7 +190,7 @@ export default function App() {
 
   // Formulate text template to prefill direct orders on WhatsApp
   const generateWhatsAppOrderText = () => {
-    let text = `🛒 *NEW ORDER - SS CLOTHING*\n\n`;
+    let text = `🛒 *NEW ORDER - ${SS_CONFIG.storeName.toUpperCase()}*\n\n`;
     text += `👤 *Client Name:* ${custName || 'Guest'}\n`;
     text += `📞 *Mobile:* ${custPhone || 'N/A'}\n`;
     if (custAddress) text += `📍 *Delivery Address:* ${custAddress}\n`;
@@ -167,48 +212,58 @@ export default function App() {
       return;
     }
 
-    // Process stock deduction in-app
-    const updatedProducts = products.map(p => {
-      const copyProduct = { ...p, sizes: { ...p.sizes } };
-      const cartMatches = cart.filter(item => item.product.id === p.id);
-      
-      cartMatches.forEach(item => {
-        const sizeKey = item.selectedSize;
-        copyProduct.sizes[sizeKey] = Math.max(0, copyProduct.sizes[sizeKey] - item.quantity);
+    setIsSubmitting(true);
+    try {
+      // Process stock deduction in-app
+      const updatedProducts = products.map(p => {
+        const copyProduct = { ...p, sizes: { ...p.sizes } };
+        const cartMatches = cart.filter(item => item.product.id === p.id);
+        
+        cartMatches.forEach(item => {
+          const sizeKey = item.selectedSize;
+          copyProduct.sizes[sizeKey] = Math.max(0, copyProduct.sizes[sizeKey] - item.quantity);
+        });
+        return copyProduct;
       });
-      return copyProduct;
-    });
 
-    const newTxn: Transaction = {
-      id: `SS-ONL-${Math.floor(1000 + Math.random() * 9000)}`,
-      date: new Date().toISOString(),
-      type: 'online',
-      items: cart.map(item => ({
-        productId: item.product.id,
-        productName: item.product.name,
-        size: item.selectedSize,
-        quantity: item.quantity,
-        price: item.product.price
-      })),
-      totalAmount: cartSubtotal,
-      discount: 0,
-      paymentMethod: 'WhatsApp Direct',
-      customerPhone: custPhone
-    };
+      const newTxn: Transaction = {
+        id: `SS-ONL-${Math.floor(1000 + Math.random() * 9000)}`,
+        date: new Date().toISOString(),
+        type: 'online',
+        items: cart.map(item => ({
+          productId: item.product.id,
+          productName: item.product.name,
+          size: item.selectedSize,
+          quantity: item.quantity,
+          price: item.product.price
+        })),
+        totalAmount: cartSubtotal,
+        discount: 0,
+        paymentMethod: 'WhatsApp Direct',
+        customerPhone: custPhone
+      };
 
-    // Commit changes
-    handleUpdateProducts(updatedProducts);
-    handleAddTransaction(newTxn);
+      // Commit changes
+      handleUpdateProducts(updatedProducts);
+      handleAddTransaction(newTxn);
 
-    // Save success checkout state
-    setOrderCompleteTxn(newTxn);
+      // Save success checkout state
+      setOrderCompleteTxn(newTxn);
 
-    // Deep link redirect to checkout WhatsApp!
-    const waUrl = `https://wa.me/917795788223?text=${generateWhatsAppOrderText()}`;
-    window.open(waUrl, '_blank');
+      // Deep link redirect to checkout WhatsApp!
+      const waUrl = `https://wa.me/${SS_CONFIG.whatsappNumber}?text=${generateWhatsAppOrderText()}`;
+      window.open(waUrl, '_blank');
 
-    // reset states
-    setCart([]);
+      // reset states
+      setCart([]);
+      setCustName('');
+      setCustPhone('');
+      setCustAddress('');
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -219,7 +274,7 @@ export default function App() {
         cartCount={cartCount} 
         onCartToggle={() => setIsCartOpen(!isCartOpen)} 
         isAdmin={isAdmin}
-        onAdminToggle={() => setIsAdmin(!isAdmin)}
+        onAdminToggle={handleAdminToggleClick}
       />
 
       {/* Main Container Core */}
@@ -255,7 +310,7 @@ export default function App() {
                       </span>
                     </h1>
                     <p className="text-sm sm:text-base text-slate-600 max-w-md leading-relaxed">
-                      SS Clothing brings you the absolute best collections of Men’s & Women’s wear crafted from high-grade cotton and linen weaves. Beautiful and affordable.
+                      {SS_CONFIG.storeName} brings you the absolute best collections of Men’s & Women’s wear crafted from high-grade cotton and linen weaves. Beautiful and affordable.
                     </p>
                     <div className="flex flex-wrap items-center gap-4 pt-2">
                       <button 
@@ -269,7 +324,7 @@ export default function App() {
                         <ChevronRight className="w-4 h-4" />
                       </button>
                       <a 
-                        href="https://wa.me/917795788223" 
+                        href={`https://wa.me/${SS_CONFIG.whatsappNumber}`} 
                         target="_blank" 
                         rel="noreferrer" 
                         className="bg-orange-600 hover:bg-orange-700 hover:scale-103 text-white font-bold text-xs px-5 py-3.5 rounded-xl transition-all flex items-center space-x-1.5"
@@ -424,52 +479,63 @@ export default function App() {
                     <span>Owner POS Console Connected</span>
                   </div>
                   <h2 className="text-3xl font-black text-gray-900 tracking-tight leading-none flex items-center gap-1.5">
-                    <span>SS Clothing Boutique Portal</span>
+                    <span>{SS_CONFIG.storeName} Boutique Portal</span>
                   </h2>
                   <p className="text-xs text-gray-400 mt-1 leading-none font-mono">
                     ONLINE DISPATCH & PHYSICAL CASH COUNTER HARMONIZED CORE
                   </p>
                 </div>
 
-                {/* Sub Tab selection controls */}
-                <div className="flex items-center bg-gray-100 p-1.5 rounded-2xl shadow-xs">
-                  
-                  <button
-                    onClick={() => setAdminTab('dashboard')}
-                    className={`px-4.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center space-x-2 cursor-pointer ${
-                      adminTab === 'dashboard'
-                        ? 'bg-black text-white shadow-md'
-                        : 'text-gray-600 hover:text-black'
-                    }`}
-                  >
-                    <BarChart3 className="w-4 h-4" />
-                    <span>Business Stats</span>
-                  </button>
+                {/* Sub Tab selection & Logout controls */}
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="flex items-center bg-gray-100 p-1.5 rounded-2xl shadow-xs">
+                    
+                    <button
+                      onClick={() => setAdminTab('dashboard')}
+                      className={`px-4.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center space-x-2 cursor-pointer ${
+                        adminTab === 'dashboard'
+                          ? 'bg-black text-white shadow-md'
+                          : 'text-gray-600 hover:text-black'
+                      }`}
+                    >
+                      <BarChart3 className="w-4 h-4" />
+                      <span>Business Stats</span>
+                    </button>
+
+                    <button
+                      onClick={() => setAdminTab('pos')}
+                      className={`px-4.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center space-x-2 cursor-pointer ${
+                        adminTab === 'pos'
+                          ? 'bg-black text-white shadow-md'
+                          : 'text-gray-600 hover:text-black'
+                      }`}
+                    >
+                      <ReceiptCent className="w-4 h-4" />
+                      <span>Billing POS</span>
+                    </button>
+
+                    <button
+                      onClick={() => setAdminTab('inventory')}
+                      className={`px-4.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center space-x-2 cursor-pointer ${
+                        adminTab === 'inventory'
+                          ? 'bg-black text-white shadow-md'
+                          : 'text-gray-600 hover:text-black'
+                      }`}
+                    >
+                      <Shirt className="w-4 h-4" />
+                      <span>Spreads Inventory</span>
+                    </button>
+
+                  </div>
 
                   <button
-                    onClick={() => setAdminTab('pos')}
-                    className={`px-4.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center space-x-2 cursor-pointer ${
-                      adminTab === 'pos'
-                        ? 'bg-black text-white shadow-md'
-                        : 'text-gray-600 hover:text-black'
-                    }`}
+                    onClick={handleLogoutAdmin}
+                    className="bg-red-50 hover:bg-red-100 active:scale-95 text-red-600 border border-red-100 font-extrabold text-xs px-4.5 py-3 rounded-2xl transition-all shadow-xs flex items-center space-x-1.5 cursor-pointer shrink-0"
+                    id="admin-logout-btn"
                   >
-                    <ReceiptCent className="w-4 h-4" />
-                    <span>Billing POS</span>
+                    <X className="w-3.5 h-3.5" />
+                    <span>Logout Admin</span>
                   </button>
-
-                  <button
-                    onClick={() => setAdminTab('inventory')}
-                    className={`px-4.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center space-x-2 cursor-pointer ${
-                      adminTab === 'inventory'
-                        ? 'bg-black text-white shadow-md'
-                        : 'text-gray-600 hover:text-black'
-                    }`}
-                  >
-                    <Shirt className="w-4 h-4" />
-                    <span>Spreads Inventory</span>
-                  </button>
-
                 </div>
               </div>
 
@@ -675,8 +741,14 @@ export default function App() {
 
                   <div className="flex items-baseline space-x-2 border-y border-gray-50 py-3">
                     <span className="text-2xl font-black text-orange-600 font-mono">₹{selectedProduct.price}</span>
-                    <span className="text-xs text-gray-400 line-through font-mono">₹{Math.round(selectedProduct.price * 1.5)}</span>
-                    <span className="text-[10px] bg-orange-50 text-orange-600 font-black px-1.5 py-0.5 rounded uppercase tracking-wider">33% OFF</span>
+                    {selectedProduct.mrp && selectedProduct.mrp > selectedProduct.price && (
+                      <>
+                        <span className="text-xs text-gray-400 line-through font-mono">₹{selectedProduct.mrp}</span>
+                        <span className="text-[10px] bg-orange-50 text-orange-600 font-black px-1.5 py-0.5 rounded uppercase tracking-wider">
+                          {Math.round((1 - selectedProduct.price / selectedProduct.mrp) * 100)}% OFF
+                        </span>
+                      </>
+                    )}
                   </div>
 
                   <p className="text-xs text-gray-500 leading-relaxed font-sans mt-2">
@@ -792,7 +864,7 @@ export default function App() {
                 {!orderCompleteTxn ? (
                   <div className="space-y-4">
                     <p className="text-xs text-gray-500">
-                      Submit your shipping details to reserve sizing shares of stocks. We pre-fill a checkout template and redirect you directly to SS Clothing's customer booking agent on WhatsApp!
+                      Submit your shipping details to reserve sizing shares of stocks. We pre-fill a checkout template and redirect you directly to {SS_CONFIG.storeName}'s customer booking agent on WhatsApp!
                     </p>
 
                     <div className="space-y-3.5">
@@ -819,7 +891,7 @@ export default function App() {
                           maxLength={10}
                           value={custPhone}
                           onChange={(e) => setCustPhone(e.target.value.replace(/\D/g, ''))}
-                          placeholder="e.g. 7795788223"
+                          placeholder={`e.g. ${SS_CONFIG.phone}`}
                           className="bg-gray-50 border border-gray-200 text-xs p-3 rounded-xl focus:outline-none focus:border-black font-semibold text-gray-800 font-mono"
                         />
                       </div>
@@ -853,7 +925,7 @@ export default function App() {
                     <div className="space-y-1.5">
                       <h4 className="font-extrabold text-gray-900 text-sm">Order Logged Successfully!</h4>
                       <p className="text-xs text-gray-400 leading-normal">
-                        WhatsApp Link created for ticket <strong className="text-black font-bold font-mono">{orderCompleteTxn.id}</strong>. SS Clothing has synchronized stocks: live inventory counts subtracted online instantly.
+                        WhatsApp Link created for ticket <strong className="text-black font-bold font-mono">{orderCompleteTxn.id}</strong>. {SS_CONFIG.storeName} has synchronized stocks: live inventory counts subtracted online instantly.
                       </p>
                     </div>
                   </div>
@@ -872,10 +944,15 @@ export default function App() {
                     </button>
                     <button
                       onClick={handleOnlineCheckoutConfirm}
-                      className="flex-1 bg-gradient-to-r from-emerald-600 to-green-500 text-white font-extrabold text-xs py-3.5 rounded-xl flex items-center justify-center space-x-2 shadow-md cursor-pointer hover:scale-[1.01]"
+                      disabled={isSubmitting}
+                      className="flex-1 bg-gradient-to-r from-emerald-600 to-green-500 disabled:opacity-50 text-white font-extrabold text-xs py-3.5 rounded-xl flex items-center justify-center space-x-2 shadow-md cursor-pointer hover:scale-[1.01]"
                     >
-                      <MessageSquare className="w-4 h-4" />
-                      <span>Confirm & Open WhatsApp</span>
+                      {isSubmitting ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <MessageSquare className="w-4 h-4" />
+                      )}
+                      <span>{isSubmitting ? 'Processing...' : 'Confirm & Open WhatsApp'}</span>
                     </button>
                   </>
                 ) : (
@@ -892,6 +969,78 @@ export default function App() {
               </div>
 
             </div>
+          </div>
+        )}
+
+        {showPinModal && (
+          <div 
+            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 shadow-2xl"
+            id="admin-pin-modal-overlay"
+            onClick={() => setShowPinModal(false)}
+          >
+            <motion.div 
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="bg-white rounded-3xl max-w-sm w-full p-6 border border-gray-150 flex flex-col space-y-5"
+              onClick={(e) => e.stopPropagation()}
+              id="admin-pin-modal-card"
+            >
+              <div className="text-center space-y-2">
+                <div className="w-12 h-12 bg-orange-50 text-orange-600 rounded-full flex items-center justify-center mx-auto">
+                  <Lock className="w-6 h-6" />
+                </div>
+                <h3 className="font-extrabold text-md text-gray-900 uppercase tracking-widest font-sans">Owner Entrance</h3>
+                <p className="text-xs text-gray-500 max-w-xs mx-auto leading-relaxed">
+                  Enter the secure admin PIN code to log in to billing reports & inventory tools.
+                </p>
+              </div>
+
+              <form onSubmit={handleVerifyPin} className="space-y-4">
+                <div className="space-y-1.5 text-left">
+                  <label className="text-[10px] font-bold text-gray-400 uppercase font-mono tracking-wider block">
+                    {SS_CONFIG.storeName.toUpperCase()} PIN CODE *
+                  </label>
+                  <input 
+                    type="password"
+                    placeholder="••••••••••••"
+                    value={pinInput}
+                    onChange={(e) => {
+                      setPinInput(e.target.value);
+                      if (pinError) setPinError('');
+                    }}
+                    className="w-full bg-gray-50 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-orange-500 focus:border-orange-500 text-center text-sm font-bold tracking-widest h-12 rounded-xl transition-all font-mono"
+                    autoFocus
+                    id="admin-pin-input-field"
+                  />
+                </div>
+
+                {pinError && (
+                  <p className="text-xs font-semibold text-red-600 bg-red-50 py-2 px-3 rounded-xl border border-red-100 text-center" id="pin-error-alert">
+                    {pinError}
+                  </p>
+                )}
+
+                <div className="flex gap-2.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setShowPinModal(false)}
+                    className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs h-11.5 rounded-xl transition-all cursor-pointer"
+                    id="admin-pin-cancel-btn"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="flex-1 bg-orange-600 hover:bg-orange-700 text-white font-extrabold text-xs h-11.5 rounded-xl transition-all shadow-md cursor-pointer"
+                    id="admin-pin-confirm-btn"
+                  >
+                    Confirm Access
+                  </button>
+                </div>
+              </form>
+            </motion.div>
           </div>
         )}
       </AnimatePresence>

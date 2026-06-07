@@ -21,6 +21,7 @@ export interface Product {
   };
   sku: string;
   rating: number;
+  mrp?: number;
 }
 
 export interface CartItem {

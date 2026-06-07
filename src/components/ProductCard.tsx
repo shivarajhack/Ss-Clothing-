@@ -91,7 +91,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onSelect }) =
             <span className="text-xs text-gray-400 block font-mono h-3">PRICE</span>
             <div className="flex items-baseline space-x-1 mt-0.5">
               <span className="text-lg font-black text-orange-600">₹{product.price}</span>
-              <span className="text-[10px] text-gray-400 font-mono line-through">₹{Math.round(product.price * 1.5)}</span>
+              {product.mrp && product.mrp > product.price && (
+                <span className="text-[10px] text-gray-400 font-mono line-through">₹{product.mrp}</span>
+              )}
             </div>
           </div>
           

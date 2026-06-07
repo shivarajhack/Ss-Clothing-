@@ -5,6 +5,7 @@
 
 import React from 'react';
 import { MapPin, Phone, Instagram, Send, Sparkles, MessageSquare, Clock, ShieldCheck } from 'lucide-react';
+import { SS_CONFIG } from '../config';
 
 export const MapSection: React.FC = () => {
   return (
@@ -23,7 +24,7 @@ export const MapSection: React.FC = () => {
                 Boutique Showroom
               </h2>
               <p className="text-sm text-gray-500 mt-2">
-                Step into <strong className="text-black text-xs font-black">SS CLOTHING</strong> to experience affordable premium elegance. Feel the high-quality textures, try on stylish fits, and purchase directly at our store!
+                Step into <strong className="text-black text-xs font-black">{SS_CONFIG.storeName.toUpperCase()}</strong> to experience affordable premium elegance. Feel the high-quality textures, try on stylish fits, and purchase directly at our store!
               </p>
             </div>
 
@@ -36,7 +37,7 @@ export const MapSection: React.FC = () => {
                 <div>
                   <h4 className="font-bold text-gray-900 text-sm">Store Address</h4>
                   <p className="text-xs text-gray-500 mt-1 leading-relaxed">
-                    SS Cloth Store, Main Road Near Bus Stand,<br />
+                    {SS_CONFIG.storeName}, Main Road Near Bus Stand,<br />
                     Koppal District, Karnataka - 583231, India
                   </p>
                 </div>
@@ -50,13 +51,13 @@ export const MapSection: React.FC = () => {
                   <h4 className="font-bold text-gray-900 text-sm">Social Handles</h4>
                   <div className="flex flex-col gap-1.5 mt-1.5">
                     <a 
-                      href="https://www.instagram.com/ss.clothing.store_/" 
+                      href={SS_CONFIG.instagramUrl} 
                       target="_blank" 
                       rel="noreferrer" 
                       className="text-xs font-medium text-pink-600 hover:underline flex items-center space-x-1"
                       id="instagram-link-footer"
                     >
-                      <span>👉 Store Page: @ss.clothing.store_</span>
+                      <span>👉 Store Page: @{SS_CONFIG.instagramHandle}</span>
                     </a>
                     <span className="text-xs text-gray-400 font-mono">
                       Official Admin: @abhi_kannadiga06
@@ -89,7 +90,7 @@ export const MapSection: React.FC = () => {
               </p>
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                 <a
-                  href="https://wa.me/917795788223?text=Hi%20SS%20Clothing%2C%20I%20am%20viewing%20your%20Online%20eCommerce%20collection%20and%20want%20to%20place%20a%20custom%20order!"
+                  href={`https://wa.me/${SS_CONFIG.whatsappNumber}?text=Hi%20${encodeURIComponent(SS_CONFIG.storeName)}%2C%20I%20am%20viewing%20your%20Online%20eCommerce%20collection%20and%20want%20to%20place%20a%20custom%20order!`}
                   target="_blank"
                   rel="noreferrer"
                   className="bg-white hover:bg-neutral-100 hover:scale-103 text-emerald-850 font-extrabold text-xs text-center px-5 py-3 rounded-xl transition-all shadow-md flex items-center justify-center space-x-2 cursor-pointer shrink-0"
@@ -99,11 +100,11 @@ export const MapSection: React.FC = () => {
                   <span className="text-green-800">Order/Enquire via WhatsApp</span>
                 </a>
                 <a 
-                  href="tel:7795788223"
+                  href={`tel:${SS_CONFIG.phone}`}
                   className="bg-emerald-700/50 hover:bg-emerald-700 hover:scale-103 text-white font-extrabold text-xs text-center px-4 py-3 rounded-xl transition-all border border-emerald-400/30 flex items-center justify-center space-x-2"
                 >
                   <Phone className="w-4 h-4" />
-                  <span>Call: 7795788223</span>
+                  <span>Call: {SS_CONFIG.phone}</span>
                 </a>
               </div>
             </div>
@@ -118,7 +119,7 @@ export const MapSection: React.FC = () => {
                 <span>Physical Store Locator Map</span>
               </h3>
               <p className="text-xs text-gray-400 mt-1 font-mono">
-                SS CLOTHING BOUTIQUE • LAT/LNG: 15.3524° N, 76.1554° E
+                {SS_CONFIG.storeName.toUpperCase()} BOUTIQUE • LAT/LNG: 15.3524° N, 76.1554° E
               </p>
             </div>
 
@@ -158,7 +159,7 @@ export const MapSection: React.FC = () => {
                   <MapPin className="w-4 h-4 text-white" />
                 </div>
                 <div className="text-center">
-                  <span className="text-[10px] text-amber-300 font-extrabold tracking-widest font-mono">SS CLOTHING</span>
+                  <span className="text-[10px] text-amber-300 font-extrabold tracking-widest font-mono">{SS_CONFIG.storeName.toUpperCase()}</span>
                   <span className="text-[8px] block text-gray-300 font-medium">✨ Look for our Gold Signboard</span>
                 </div>
               </div>
@@ -182,7 +183,7 @@ export const MapSection: React.FC = () => {
             <div className="border-t border-gray-100 pt-3 mt-1 flex items-center justify-between text-[11px] text-gray-400">
               <span className="flex items-center gap-1">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-                <span>Authorized SS Clothing Outlet</span>
+                <span>Authorized {SS_CONFIG.storeName} Outlet</span>
               </span>
               <span className="font-mono">Est. 2024</span>
             </div>

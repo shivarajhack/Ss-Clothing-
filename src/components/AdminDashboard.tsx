@@ -52,6 +52,52 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     return totalQty <= 15;
   });
 
+  // 4. Generate dynamic chart data for the last 7 days
+  const chartData = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() - (6 - i));
+    
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    const dateStr = `${yyyy}-${mm}-${dd}`;
+
+    const label = d.toLocaleDateString('en-US', { weekday: 'short' }); // "Mon", "Tue" etc.
+    const fullDateLabel = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    const isToday = d.toDateString() === new Date().toDateString();
+
+    const dayTransactions = transactions.filter(t => {
+      try {
+        const tDate = new Date(t.date);
+        const tY = tDate.getFullYear();
+        const tM = String(tDate.getMonth() + 1).padStart(2, '0');
+        const tD = String(tDate.getDate()).padStart(2, '0');
+        return `${tY}-${tM}-${tD}` === dateStr;
+      } catch {
+        return false;
+      }
+    });
+
+    const offline = dayTransactions
+      .filter(t => t.type === 'offline_pos')
+      .reduce((sum, t) => sum + t.totalAmount, 0);
+
+    const online = dayTransactions
+      .filter(t => t.type === 'online')
+      .reduce((sum, t) => sum + t.totalAmount, 0);
+
+    return {
+      dateStr,
+      label: isToday ? 'Today' : label,
+      fullDateLabel,
+      offline,
+      online,
+      isToday,
+    };
+  });
+
+  const maxVal = Math.max(...chartData.map(d => Math.max(d.offline, d.online)), 100);
+
   const handleAiAnalyze = async () => {
     setLoadingAi(true);
     setAiResponse('');
@@ -168,43 +214,54 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             
             {/* Visual HTML/SVG graph representing historical sales nicely */}
             <div className="relative w-full h-[180px] bg-gray-50 rounded-2xl border border-gray-100/50 p-4 flex flex-col justify-between">
-              <div className="relative flex-1 flex items-end justify-around gap-2 px-4 pb-2 pt-6">
+              <div className="relative flex-1 flex items-end justify-around gap-2 px-1 sm:px-4 pb-2 pt-6">
                 
-                {/* Simulated vertical bar 1 */}
-                <div className="flex flex-col items-center gap-1">
-                  <div className="flex gap-1 items-end h-[100px]">
-                    <div className="w-5 bg-emerald-500 rounded-t-sm" style={{ height: '50px' }}></div>
-                    <div className="w-5 bg-indigo-500 rounded-t-sm" style={{ height: '30px' }}></div>
-                  </div>
-                  <span className="text-[9px] text-gray-400 font-mono">3 Days Ago</span>
-                </div>
+                {chartData.map((day) => {
+                  const offlineHeight = maxVal > 0 ? (day.offline / maxVal) * 100 : 0;
+                  const onlineHeight = maxVal > 0 ? (day.online / maxVal) * 100 : 0;
+                  
+                  return (
+                    <div key={day.dateStr} className="flex flex-col items-center gap-1.5 flex-1 min-w-0">
+                      <div className="flex gap-1.5 items-end h-[100px] w-full justify-center relative group">
+                        
+                        {/* Elegant Tooltip on group hover */}
+                        <div className="absolute bottom-full mb-2 bg-neutral-900 text-white rounded-xl px-3 py-2 text-[10px] opacity-0 group-hover:opacity-100 transition-all duration-150 pointer-events-none shadow-xl z-20 flex flex-col gap-0.5 whitespace-nowrap scale-95 group-hover:scale-100">
+                          <span className="font-extrabold text-gray-400 font-mono text-[9px] mb-0.5 block">{day.fullDateLabel} {day.isToday && "(Today)"}</span>
+                          <span className="flex items-center gap-1.5 text-emerald-400 font-semibold">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                            🏪 POS Store: ₹{day.offline.toLocaleString('en-IN')}
+                          </span>
+                          <span className="flex items-center gap-1.5 text-indigo-400 font-semibold">
+                            <span className="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>
+                            🌐 Online Web: ₹{day.online.toLocaleString('en-IN')}
+                          </span>
+                          <div className="border-t border-neutral-800 mt-1 pt-1 font-black text-white flex justify-between gap-4">
+                            <span>Total Revenue:</span>
+                            <span>₹{(day.offline + day.online).toLocaleString('en-IN')}</span>
+                          </div>
+                        </div>
 
-                {/* Simulated vertical bar 2 */}
-                <div className="flex flex-col items-center gap-1">
-                  <div className="flex gap-1 items-end h-[100px]">
-                    <div className="w-5 bg-emerald-500 rounded-t-sm" style={{ height: '20px' }}></div>
-                    <div className="w-5 bg-indigo-500 rounded-t-sm" style={{ height: '60px' }}></div>
-                  </div>
-                  <span className="text-[9px] text-gray-400 font-mono">2 Days Ago</span>
-                </div>
+                        {/* Physical Store POS bar */}
+                        <div 
+                          className="w-3.5 sm:w-5 bg-emerald-500 rounded-t-sm transition-all duration-300 hover:brightness-105" 
+                          style={{ height: `${offlineHeight}%` }}
+                        ></div>
 
-                {/* Simulated vertical bar 3 */}
-                <div className="flex flex-col items-center gap-1">
-                  <div className="flex gap-1 items-end h-[100px]">
-                    <div className="w-5 bg-emerald-500 rounded-t-sm" style={{ height: '80px' }}></div>
-                    <div className="w-5 bg-indigo-500 rounded-t-sm" style={{ height: '25px' }}></div>
-                  </div>
-                  <span className="text-[9px] text-gray-400 font-mono">Yesterday</span>
-                </div>
+                        {/* Online Catalog bar */}
+                        <div 
+                          className="w-3.5 sm:w-5 bg-indigo-500 rounded-t-sm transition-all duration-300 hover:brightness-105" 
+                          style={{ height: `${onlineHeight}%` }}
+                        ></div>
 
-                {/* Simulated vertical bar 4 (Today!) */}
-                <div className="flex flex-col items-center gap-1">
-                  <div className="flex gap-1 items-end h-[100px]">
-                    <div className="w-5 bg-emerald-500 rounded-t-sm" style={{ height: '95px' }} title={`₹${offlineRevenue} offline`}></div>
-                    <div className="w-5 bg-indigo-500 rounded-t-sm" style={{ height: '40px' }} title={`₹${onlineRevenue} online`}></div>
-                  </div>
-                  <span className="text-[9px] text-gray-800 font-bold font-mono">Today</span>
-                </div>
+                      </div>
+                      
+                      {/* Day Label */}
+                      <span className={`text-[9px] font-bold font-mono tracking-wider truncate max-w-full text-center ${day.isToday ? 'text-gray-900 underline decoration-orange-500 decoration-2' : 'text-gray-400'}`}>
+                        {day.label}
+                      </span>
+                    </div>
+                  );
+                })}
 
               </div>
               <div className="border-t border-gray-200/50 pt-2 flex items-center justify-between text-[9px] text-gray-400 font-mono">

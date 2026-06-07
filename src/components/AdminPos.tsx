@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { Product, Transaction, TransactionItem } from '../types';
 import ssLogo from '../assets/images/ss_logo_1780817132445.png';
+import { SS_CONFIG } from '../config';
 
 interface AdminPosProps {
   products: Product[];
@@ -316,7 +317,7 @@ export const AdminPos: React.FC<AdminPosProps> = ({
                 <input
                   type="text"
                   maxLength={10}
-                  placeholder="e.g. 7795788223"
+                  placeholder={`e.g. ${SS_CONFIG.phone}`}
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value.replace(/\D/g, ''))}
                   className="w-full bg-gray-50 border border-gray-200 text-xs text-gray-850 p-3 pl-10 rounded-xl focus:outline-none focus:border-black font-semibold"
@@ -435,14 +436,14 @@ export const AdminPos: React.FC<AdminPosProps> = ({
                 <div className="text-center space-y-1 flex flex-col items-center">
                   <img 
                     src={ssLogo} 
-                    alt="SS Clothing" 
+                    alt={SS_CONFIG.storeName} 
                     className="w-12 h-12 object-contain mb-1" 
                     referrerPolicy="no-referrer"
                   />
-                  <h4 className="font-black text-md text-black tracking-widest">SS CLOTHING</h4>
+                  <h4 className="font-black text-md text-black tracking-widest">{SS_CONFIG.storeName.toUpperCase()}</h4>
                   <p className="text-[9px] text-gray-400">Affordable | Trendy | High Quality精品</p>
                   <p className="text-[9px] text-gray-500">Koppal Main Road, Karnataka, India</p>
-                  <p className="text-[9px] text-gray-400">Ph: 7795788223</p>
+                  <p className="text-[9px] text-gray-400">Ph: {SS_CONFIG.phone}</p>
                 </div>
 
                 <div className="border-t border-dashed border-gray-300 pt-2 space-y-1">
@@ -478,7 +479,7 @@ export const AdminPos: React.FC<AdminPosProps> = ({
                 </div>
 
                 <div className="border-t border-dashed border-gray-300 pt-3 text-center space-y-1.5 text-[9px]">
-                  <p className="font-bold text-black uppercase">*** Thank You! Visit SS Clothing Again ***</p>
+                  <p className="font-bold text-black uppercase">*** Thank You! Visit {SS_CONFIG.storeName} Again ***</p>
                   <p className="text-gray-400">Inventory synchronized real-time & backup saved successfully.</p>
                 </div>
               </div>
